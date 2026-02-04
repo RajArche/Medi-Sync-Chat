@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  # 1. PostgreSQL - Single Source of Truth
+  db:
+    image: postgres:15-alpine
+    container_name: synap_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: synap_user
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: synap_core
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./docs/SCHEMA.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - synap-net
+
+  # 2. Node.js Backend
+  backend:
+    build: ./backend
+    container_name: synap_backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgres://synap_user:secure_password@db:5432/synap_core
+      MATTERMOST_URL: http://mattermost:8065
+      MATTERMOST_TOKEN: "your_bot_token"
+    depends_on:
+      - db
+      - mattermost
+    networks:
+      - synap-net
+
+  # 3. Mattermost (Team Edition)
+  # In production, use the official mattermost-docker repo structure.
+  # This is a simplified preview mode.
+  mattermost:
+    image: mattermost/mattermost-preview
+    container_name: synap_mattermost
+    restart: always
+    ports:
+      - "8065:8065"
+    environment:
+      MM_SERVICESETTINGS_SITEURL: "http://localhost:8065"
+    networks:
+      - synap-net
+
+  # 4. Frontend (Nginx serving React build)
+  frontend:
+    build: ./frontend
+    container_name: synap_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - synap-net
+
+networks:
+  synap-net:
+    driver: bridge

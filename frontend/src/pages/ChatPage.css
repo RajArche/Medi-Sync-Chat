@@ -1,0 +1,50 @@
+.chat-layout .ant-layout-sider {
+  background: #fff;
+}
+
+.chat-message-row {
+  display: flex;
+  margin-bottom: 16px;
+  animation: fadeIn 0.3s ease;
+}
+
+.chat-message-row.mine {
+  justify-content: flex-end;
+}
+
+.chat-message-row.others {
+  justify-content: flex-start;
+}
+
+.chat-bubble {
+  max-width: 60%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  position: relative;
+}
+
+.chat-bubble.mine {
+  background: #1890ff;
+  color: #fff;
+  border-bottom-right-radius: 2px;
+}
+
+.chat-bubble.others {
+  background: #fff;
+  color: #000;
+  border-bottom-left-radius: 2px;
+  border: 1px solid #f0f0f0;
+}
+
+.chat-timestamp {
+  font-size: 10px;
+  margin-top: 4px;
+  opacity: 0.7;
+  text-align: right;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
